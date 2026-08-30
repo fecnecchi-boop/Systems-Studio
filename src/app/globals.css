@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ *
+ *  Systems Studio — design tokens
+ *  Preto + off-white + cinza. Sem cor de destaque: a hierarquia vem
+ *  de escala tipográfica, inversão de fundo e movimento.
+ * ------------------------------------------------------------------ */
+@theme {
+  --color-ink: #0a0a0a;
+  --color-ink-2: #131313;
+  --color-ink-3: #1c1c1c;
+  --color-ink-4: #262626;
+
+  --color-bone: #f3f1ec;
+  --color-bone-2: #e8e5de;
+  --color-bone-3: #dcd8cf;
+
+  /* cinza legível sobre preto — contraste 7.0:1 */
+  --color-ash: #9c9a93;
+  /* cinza legível sobre off-white — contraste 4.9:1 */
+  --color-slate: #6b6862;
+
+  --font-display: var(--font-archivo), "Archivo", "Helvetica Neue", Arial,
+    sans-serif;
+  --font-serif: var(--font-instrument), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-mono-jb), "JetBrains Mono", ui-monospace,
+    SFMono-Regular, Menlo, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  * {
+    min-width: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* compensa o header fixo ao pular por âncora */
+    scroll-padding-top: 5.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-bone);
+    font-family: var(--font-display);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-bone);
+    color: var(--color-ink);
+  }
+
+  /* foco visível e consistente — nunca removido, só redesenhado */
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer utilities {
+  /* Escala tipográfica do display — fluida, sem breakpoints saltados */
+  .type-mega {
+    font-size: clamp(2.75rem, 11.5vw, 12.5rem);
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+    font-weight: 600;
+  }
+
+  .type-xl {
+    font-size: clamp(2rem, 6.2vw, 5.5rem);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+  }
+
+  .type-lg {
+    font-size: clamp(1.5rem, 3.4vw, 2.75rem);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    font-weight: 500;
+  }
+
+  .type-md {
+    font-size: clamp(1.125rem, 1.8vw, 1.5rem);
+    line-height: 1.35;
+    letter-spacing: -0.012em;
+    font-weight: 400;
+  }
+
+  .type-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .type-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+  }
+
+  /* Largura variável do Archivo — usada só nos títulos grandes */
+  .stretch-tight {
+    font-stretch: 88%;
+  }
+
+  .shell {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 5vw, 5rem);
+    max-width: 96rem;
+  }
+
+  /* esconde o cursor nativo só quando o cursor autoral está ativo */
+  .cursor-authored,
+  .cursor-authored * {
+    cursor: none !important;
+  }
+}
