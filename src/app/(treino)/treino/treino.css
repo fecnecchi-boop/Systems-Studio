@@ -1,0 +1,75 @@
+/* ------------------------------------------------------------------ *
+ *  Treino — estilos próprios do app
+ *
+ *  Arquivo separado de propósito: o app mora no mesmo projeto do site,
+ *  mas não deve conseguir quebrá-lo. Aqui só entram utilitários que o
+ *  site não usa (barra de abas, safe-area, alvos de toque).
+ *
+ *  Os tokens de cor vêm do globals.css. O app herda a paleta do studio
+ *  — preto, off-white, cinza — inclusive nos gráficos: sem cor de
+ *  destaque, o dado se separa da grade por peso visual e forma, não por
+ *  matiz. É também o que faz o gráfico continuar legível para quem não
+ *  distingue cores.
+ * ------------------------------------------------------------------ */
+
+@layer utilities {
+  /* respeita o notch e a barra de gestos do iOS */
+  .pad-safe-bottom {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+  }
+
+  .pad-safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  /*
+   * 44px é o mínimo de alvo de toque das diretrizes de acessibilidade.
+   * O app é usado de pé, no meio da série, com a mão suada — aqui o
+   * alvo pequeno não é só desconfortável, é erro de registro.
+   */
+  .tap {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /*
+   * Rótulo da barra de abas. Classe própria em vez de `type-label` com
+   * tamanho sobrescrito: as duas são utilitários da mesma camada, e qual
+   * delas ganha depende da ordem em que o Tailwind as emite — o rótulo
+   * saía no tamanho do site e "EXERCÍCIOS" colidia com "ASSISTENTE" em
+   * telas de 320px. Aqui o valor é único, então não há disputa.
+   */
+  .tab-label {
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* números de carga/reps: tabulares, para não dançarem ao mudar */
+  .nums {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* esconde a barra de rolagem em faixas horizontais de chips */
+  .no-bar {
+    scrollbar-width: none;
+  }
+  .no-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* remove as setinhas dos inputs numéricos — os botões +/- fazem isso */
+  .bare-number::-webkit-outer-spin-button,
+  .bare-number::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  .bare-number {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+}
