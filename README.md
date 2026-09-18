@@ -141,3 +141,113 @@ Eventos customizados (`src/lib/track.ts`):
 Importar o repositório na Vercel. Framework detectado automaticamente
 (Next.js), sem configuração extra. Definir as duas variáveis de ambiente
 da seção 1 e ativar Web Analytics.
+
+---
+
+## 8. App de treino (`/treino`)
+
+Aplicativo mobile-first de registro de treino com foco em progressão de carga
+no core. Mora no mesmo projeto do site, mas é outro produto: grupo de rota
+próprio (`src/app/(treino)/`), root layout próprio, zero dependência dos
+componentes do site. Só compartilha os tokens de cor do `globals.css`.
+
+```bash
+npm run dev     # http://localhost:3000/treino
+npm test        # motor de progressão + guarda alimentar
+```
+
+### Requisito fixo do produto
+
+Não existe contagem de calorias, déficit calórico, meta de percentual de
+gordura, "fase de definição" nem qualquer recurso de restrição alimentar. O
+usuário está em fase de crescimento. Isso não é preferência de interface: é
+regra aplicada em duas camadas independentes (veja "Assistente" abaixo) e
+coberta por teste.
+
+### Onde fica o quê
+
+| Arquivo | Papel |
+|---|---|
+| `src/treino/types.ts` | modelo de dados |
+| `src/treino/library.ts` | biblioteca inicial de exercícios |
+| `src/treino/progression.ts` | **motor**: métricas, PRs, sugestão, platô, semana |
+| `src/treino/coach.ts` | guarda alimentar, prompt, digest e análise local |
+| `src/treino/store.tsx` | estado + persistência em `localStorage` |
+| `src/app/api/treino/coach/route.ts` | endpoint do assistente |
+| `src/components/treino/` | interface |
+
+`progression.ts` é puro — sem React, sem rede, sem storage. É o mesmo módulo
+que alimenta a tela e o prompt do assistente; se as duas pontas calculassem
+separado, o chat acabaria discordando do gráfico.
+
+### Tipos de medida
+
+Quatro, não três: `weight_reps`, `reps`, `time` e `weight_time`. O quarto
+existe porque prancha com peso e farmer's walk são **carga × duração** —
+medi-los só em tempo esconderia exatamente a variável que o app existe para
+acompanhar.
+
+### Regra de progressão
+
+O alvo por exercício (`target: { sets, value }`) é o que define "completou".
+Fechou todas as séries no alvo → sobe. Não fechou → mantém.
+
+- **Com carga** (`weight_reps`, `weight_time`): sobe `incrementKg`, que é
+  editável por exercício porque depende do equipamento da academia, não do
+  movimento. Barra sobe de 2,5 kg; stack de cabo, de 2,5 ou 5; anilha na mão,
+  de 1 em 1. Incremento errado faz o app sugerir carga que não dá para montar.
+- **Sem carga** (`reps`, `time`): sobe +1 rep / +5 s, ou o dobro quando o RPE
+  registrado foi ≤ 7. A base é o nível **sustentado na última sessão**
+  (`completedValue`), não o alvo salvo — ancorar no alvo salvo faria a
+  sugestão congelar no mesmo número para sempre.
+- **Três falhas seguidas na mesma carga** viram `deload_check`: a carga fica
+  onde está (a regra é manter), mas o app diz em voz alta que repetir
+  "mantenha" indefinidamente também não é progressão.
+
+**Platô**: mesma assinatura em 3 sessões seguidas. A assinatura muda por tipo
+de medida — em exercício de peso corporal o peso é sempre o mesmo e comparar
+peso dispararia o alerta toda semana. Quem **fecha** o alvo há 3 sessões
+recebe um diagnóstico diferente de quem **falha** há 3: o primeiro tem
+problema de alvo, o segundo de carga ou de recuperação.
+
+### Assistente
+
+Três caminhos possíveis, nesta ordem:
+
+1. **`guard`** — a mensagem casou com o filtro de restrição alimentar ou com
+   sinais de risco. Responde do próprio código, **sem chamar modelo nenhum**.
+2. **`ai`** — `ANTHROPIC_API_KEY` configurada: Claude com o histórico real no
+   prompt.
+3. **`offline`** — sem chave, ou a chamada falhou: análise determinística
+   calculada pelo mesmo motor de progressão.
+
+A guarda é determinística de propósito. Requisito de produto não pode depender
+de o modelo obedecer ao prompt do sistema — o prompt é a segunda camada, não a
+única. Os padrões e os falsos positivos (`"quanto devo comer para ganhar
+massa?"` **não** é barrado) estão em `progression.test.ts`.
+
+A resposta traz o modo na primeira linha do corpo, não num cabeçalho: quando a
+chamada ao modelo falha no meio e a análise local assume, o cabeçalho já saiu.
+A tela sempre diz qual dos três respondeu.
+
+```
+ANTHROPIC_API_KEY=      # opcional — sem ela o app funciona inteiro em modo local
+```
+
+### Dados
+
+`localStorage`, no navegador do usuário. Sem conta, sem servidor, sem dado de
+treino de menor de idade saindo do aparelho. O custo está dito no onboarding e
+nos ajustes: limpar os dados do site apaga o histórico, e ele não acompanha o
+usuário para outro celular. Por isso há exportar/importar JSON em
+**Exercícios → Ajustes**.
+
+### Limites conhecidos
+
+- **`/treino` é público.** Não há autenticação: quem souber a URL abre o app.
+  Os dados são locais de cada navegador, então ninguém vê o histórico de
+  ninguém — mas o endpoint `/api/treino/coach` gasta crédito de API e está
+  aberto. O limite de uso embutido é em memória e, em serverless, cada
+  instância tem a própria: segura aba aberta em loop, não atacante. Antes de
+  divulgar a URL, vale um limite com estado compartilhado (KV/Redis).
+- O app está com `robots: noindex` no layout.
