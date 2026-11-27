@@ -160,6 +160,14 @@ export function whatsappUrl(lang: Lang): string {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
 }
 
+/**
+ * WhatsApp da Systems Studio com mensagem livre. Usado na prévia de
+ * cardápio: a mensagem já diz de qual restaurante o contato veio.
+ */
+export function whatsappUrlWith(text: string): string {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+}
+
 /** true quando o número ainda é o placeholder — usado para avisar em dev. */
 export const WHATSAPP_IS_PLACEHOLDER = WHATSAPP_NUMBER === "5500000000000";
 

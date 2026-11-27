@@ -149,3 +149,34 @@
     cursor: none !important;
   }
 }
+
+/* ------------------------------------------------------------------ *
+ *  Cardápio em página — impressão
+ *  O tema chega em variáveis inline (style=""), então a troca para
+ *  papel precisa de !important. Fundo branco e texto escuro em qualquer
+ *  direção: impressora não imprime fundo por padrão, e "Noite" sairia
+ *  com texto claro em papel branco.
+ * ------------------------------------------------------------------ */
+@media print {
+  [data-menu-theme] {
+    --m-bg: #fff !important;
+    --m-fg: #000 !important;
+    --m-muted: #444 !important;
+    --m-accent: #000 !important;
+    --m-accent-fg: #fff !important;
+    --m-line: rgba(0, 0, 0, 0.2) !important;
+    --m-head-bg: #fff !important;
+    --m-head-fg: #000 !important;
+    --m-head-muted: #444 !important;
+  }
+
+  body:has([data-menu-theme]) {
+    background: #fff !important;
+  }
+
+  /* a impressão pode capturar a página no meio de uma transição de cor */
+  [data-menu-theme],
+  [data-menu-theme] * {
+    transition: none !important;
+  }
+}

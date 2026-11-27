@@ -21,3 +21,22 @@ export function trackLangSwitch(from: Lang, to: Lang) {
     /* noop */
   }
 }
+
+/**
+ * Ferramenta de cardápio (/cardapio). Mede o funil de prospecção:
+ * link gerado → link enviado → dono do restaurante chamando no WhatsApp.
+ */
+export type MenuAction =
+  | "link_copy"
+  | "link_whatsapp"
+  | "link_open"
+  | "json_download"
+  | "preview_cta";
+
+export function trackMenu(action: MenuAction, props?: Record<string, string | number>) {
+  try {
+    track("menu_tool", { action, ...props });
+  } catch {
+    /* noop */
+  }
+}
